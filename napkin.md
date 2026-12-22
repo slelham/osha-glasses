@@ -23,3 +23,9 @@
 - Developer Mode: `MetaAppID` and `ClientToken` = "0"; registration always allowed; only one 3rd-party app registered at a time.
 - AltStore 2.3.1 randomizes sideloaded bundle IDs, so the release-channel route (bundle ID + Team ID registered with Meta) may not match; Developer Mode avoids that.
 - Code has not been compiled locally (no macOS here); the first GitHub Actions run is the compile check.
+
+## Osha fork (2026-12-22)
+Everything above is upstream (mrbadana/Jarvis) history.
+- Renamed Jarvis to Osha. The display name stays "Grok Bot" because Meta matches it for the voice phrase.
+- Layout fixes: `Info.plist` moved to `Config/` (where `project.yml` looks), `build.yml` moved to `.github/workflows/` (GitHub ignores it at the root), and duplicate root Swift files and `download` deleted.
+- Not compiled locally; the first "Build Osha" run is the compile check.

@@ -2,8 +2,8 @@ import MWDATCore
 import SwiftUI
 
 @main
-struct JarvisApp: App {
-  @State private var launcher: JarvisLauncher
+struct OshaApp: App {
+  @State private var launcher: OshaLauncher
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
@@ -12,15 +12,15 @@ struct JarvisApp: App {
     do {
       try Wearables.configure()
     } catch {
-      print("[Jarvis] Meta SDK would not configure: \(error)")
+      print("[Osha] Meta SDK would not configure: \(error)")
     }
-    _launcher = State(initialValue: JarvisLauncher())
+    _launcher = State(initialValue: OshaLauncher())
   }
 
   var body: some Scene {
     WindowGroup {
       ContentView(launcher: launcher)
-        // Meta AI opens Jarvis through this link, both when you approve it during
+        // Meta AI opens Osha through this link, both when you approve it during
         // registration and when you say "Hey Meta, open the Grok Bot app".
         .onOpenURL { url in launcher.handleOpenURL(url) }
         .task { launcher.start() }

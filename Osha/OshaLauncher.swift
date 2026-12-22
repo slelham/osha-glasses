@@ -3,8 +3,8 @@ import MWDATCore
 import Observation
 import UIKit
 
-/// Listens for "Hey Meta, open the Grok Bot app" and hands off to the "Call Jarvis"
-/// shortcut, which starts a Grok Bot voice chat with Jarvis.
+/// Listens for "Hey Meta, open the Grok Bot app" and hands off to the "Call Osha"
+/// shortcut, which starts a Grok Bot voice chat with Osha.
 ///
 /// The voice-channel handling follows Meta's BirdSpotter sample for DAT 1.0.1
 /// (samples/BirdSpotter/BirdSpotter/Data/Dat/DatGlassesVoiceRepository.swift):
@@ -13,9 +13,9 @@ import UIKit
 /// channel whenever it drops.
 @MainActor
 @Observable
-final class JarvisLauncher {
+final class OshaLauncher {
   nonisolated static let shortcutNameKey = "shortcutName"
-  nonisolated static let defaultShortcutName = "Call Jarvis"
+  nonisolated static let defaultShortcutName = "Call Osha"
 
   private(set) var registration: RegistrationState = .unavailable
   private(set) var glassesStatus = "Looking for your glasses…"
@@ -36,12 +36,12 @@ final class JarvisLauncher {
   func start() {
     guard !started else { return }
     started = true
-    log("Jarvis started")
+    log("Osha started")
     Task { await self.watchRegistration() }
     Task { await self.runVoiceChannel() }
   }
 
-  /// Opens Meta AI so you can approve Jarvis. Needs Developer Mode on in Meta AI.
+  /// Opens Meta AI so you can approve Osha. Needs Developer Mode on in Meta AI.
   func register() {
     log("Opening Meta AI to connect…")
     Task {
@@ -67,11 +67,11 @@ final class JarvisLauncher {
   func appBecameActive() {
     guard pendingCall else { return }
     pendingCall = false
-    callJarvis()
+    callOsha()
   }
 
   /// Runs the Shortcuts shortcut that starts the Grok Bot voice chat.
-  func callJarvis() {
+  func callOsha() {
     let saved = UserDefaults.standard.string(forKey: Self.shortcutNameKey)?
       .trimmingCharacters(in: .whitespacesAndNewlines)
     let name = (saved?.isEmpty ?? true) ? Self.defaultShortcutName : (saved ?? Self.defaultShortcutName)
@@ -109,7 +109,7 @@ final class JarvisLauncher {
     if events.count > 40 {
       events.removeLast(events.count - 40)
     }
-    print("[Jarvis] \(message)")
+    print("[Osha] \(message)")
   }
 
   // MARK: - Registration
@@ -264,7 +264,7 @@ final class JarvisLauncher {
 
   private func answer(_ invocation: any VoiceInvocation) async {
     guard let launch = invocation as? LaunchApp else {
-      log("Ignored a voice request Jarvis doesn't handle")
+      log("Ignored a voice request Osha doesn't handle")
       return
     }
 
@@ -273,16 +273,16 @@ final class JarvisLauncher {
     // so answer first and act second.
     let delivered = await launch.responseHandle.sendSuccess(actionOutput: nil)
     if !delivered {
-      log("Meta AI didn't get the reply (calling Jarvis anyway)")
+      log("Meta AI didn't get the reply (calling Osha anyway)")
     }
 
     // Give the hand-off from Meta AI a moment to settle before switching apps.
     try? await Task.sleep(nanoseconds: 400_000_000)
     if UIApplication.shared.applicationState == .active {
-      callJarvis()
+      callOsha()
     } else {
       pendingCall = true
-      log("Will call Jarvis as soon as the app comes forward")
+      log("Will call Osha as soon as the app comes forward")
     }
   }
 
