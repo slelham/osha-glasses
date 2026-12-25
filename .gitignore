@@ -6,3 +6,4 @@ dist/
 DerivedData/
 .DS_Store
 *.ipa
+Config/LocalToken.txt

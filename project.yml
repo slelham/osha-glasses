@@ -22,6 +22,20 @@ targets:
     platform: iOS
     sources:
       - path: Osha
+      - path: Config/LocalToken.txt
+        optional: true
+        buildPhase: resources
+    preBuildScripts:
+      # Xcode still copies optional resources, so create an empty gitignored
+      # placeholder when the local token file is absent. An empty file does not
+      # seed Keychain.
+      - name: Prepare optional LocalToken resource
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ ! -f "$SRCROOT/Config/LocalToken.txt" ]; then
+            mkdir -p "$SRCROOT/Config"
+            : > "$SRCROOT/Config/LocalToken.txt"
+          fi
     settings:
       base:
         PRODUCT_NAME: Osha

@@ -67,7 +67,7 @@ also works if you already use it: add **Osha.ipa** from its **My Apps** tab.
 
 1. Leave **Talk path** on **Mini Glasses Relay**.
 2. Server URL defaults to `https://grok-mini.taildcf19f.ts.net`.
-3. Paste the Bearer Token and tap **Save Token**. The token is stored in the iOS Keychain.
+3. Paste the Bearer Token and tap **Save Token**. The token is stored in the iOS Keychain. A local `Config/LocalToken.txt` file, if present at build time, can seed the Keychain once; that file is gitignored and is never committed.
 4. Bot Name defaults to `jarvis`.
 5. Tap **Check Mini connection**.
 
@@ -89,10 +89,10 @@ also works.
 
 Then:
 
-1. Tap **Start** to open a Mini session, or let the voice launch do that.
-2. Tap **Talk**, speak, then tap **Send**. Dictation runs on the iPhone.
-3. The app shows `X-Transcript` and `X-Reply-Text` and plays the returned WAV.
-4. Tap **Stop** to end the session.
+1. Voice launch, or tap **Start**, opens a Mini session and begins listening.
+2. Speak normally. After you pause for about 1.2 seconds, Jarvis sends the transcript as JSON. **Send now** is an optional shortcut.
+3. The app shows `X-Transcript` and `X-Reply-Text`, plays the returned WAV, then listens again for the next turn.
+4. Say **stop**, **goodbye**, **bye**, **bye jarvis**, **end session**, or **hang up**, or tap **Stop**, to end the session.
 
 ## Secondary path: Grok Bot Shortcut
 

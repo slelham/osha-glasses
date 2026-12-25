@@ -27,7 +27,8 @@
 ## Jarvis display name + Mini Glasses Relay (2026-12-25)
 - User-facing name is Jarvis again because Meta glasses were confusing "Osha" with other phrases. Bundle ID, URL scheme, Universal Links, DAT 1.2.0, and Developer Mode MetaAppID/ClientToken stay unchanged.
 - Primary talk path is Stevens-Mini HTTPS Glasses Client Mode (`MiniGlassesClient`) using URLSession, Keychain for the Bearer Token, and on-device `SFSpeechRecognizer` dictation. Default turn posts `{"text":"..."}`; WAV upload remains an optional helper. Grok Bot Shortcut remains secondary.
-- Never hardcode the Mini Bearer Token.
+- Mini Glasses Relay is conversational: after speech, ~1.2s of silence auto-sends; playback waits for `AVAudioPlayerDelegate`; then the app listens again. Hang-up phrases end the session. Keep a manual Send now and Stop.
+- Never hardcode the Mini Bearer Token. `Config/LocalToken.txt` is gitignored and may seed Keychain once when empty.
 
 ## Osha fork (2026-12-22)
 Everything above is upstream (mrbadana/Jarvis) history.

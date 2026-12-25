@@ -37,22 +37,30 @@ final class MiniGlassesController {
   }
 
   @ObservationIgnored private let tokenStore: any TokenStore
-  @ObservationIgnored private let audio: MiniGlassesAudio
-  @ObservationIgnored private let dictation: MiniGlassesDictation
+  @ObservationIgnored private let audio: any MiniGlassesAudioPlaying
+  @ObservationIgnored private let dictation: any MiniGlassesDictating
   @ObservationIgnored private let log: (String) -> Void
   @ObservationIgnored private var http: any GlassesHTTPPerforming
+  @ObservationIgnored private let silenceTimeout: TimeInterval
+  @ObservationIgnored private var silenceTask: Task<Void, Never>?
+  @ObservationIgnored private var lastHeardThisTurn = ""
+  @ObservationIgnored private var conversationEpoch = 0
 
   init(
     tokenStore: any TokenStore = KeychainTokenStore(),
-    audio: MiniGlassesAudio = MiniGlassesAudio(),
-    dictation: MiniGlassesDictation? = nil,
+    audio: (any MiniGlassesAudioPlaying)? = nil,
+    dictation: (any MiniGlassesDictating)? = nil,
     http: any GlassesHTTPPerforming = URLSession.shared,
+    localTokenSource: any LocalTokenSourcing = BundleLocalTokenSource(),
+    silenceTimeout: TimeInterval = MiniGlassesConversation.silenceTimeout,
     log: @escaping (String) -> Void = { _ in }
   ) {
+    let resolvedAudio = audio ?? MiniGlassesAudio()
     self.tokenStore = tokenStore
-    self.audio = audio
-    self.dictation = dictation ?? MiniGlassesDictation(audio: audio)
+    self.audio = resolvedAudio
+    self.dictation = dictation ?? MiniGlassesDictation(audio: resolvedAudio)
     self.http = http
+    self.silenceTimeout = silenceTimeout
     self.log = log
     let defaults = UserDefaults.standard
     self.serverURLString = defaults.string(forKey: MiniGlassesDefaults.serverURLKey)
@@ -65,6 +73,7 @@ final class MiniGlassesController {
     } else {
       self.mode = .miniRelay
     }
+    Self.seedTokenIfNeeded(tokenStore: tokenStore, localTokenSource: localTokenSource, log: log)
     self.hasSavedToken = ((try? tokenStore.load()) ?? nil) != nil
   }
 
@@ -110,6 +119,10 @@ final class MiniGlassesController {
 
   func startSession() async {
     lastError = nil
+    cancelSilenceTimer()
+    dictation.cancel()
+    audio.stopPlayback()
+    conversationEpoch += 1
     phase = .starting
     do {
       let status = try await client().status()
@@ -122,6 +135,7 @@ final class MiniGlassesController {
       phase = .ready
       statusText = "Session ready"
       log("Mini session started")
+      await startTalking()
     } catch {
       phase = .idle
       present(error)
@@ -132,7 +146,10 @@ final class MiniGlassesController {
     lastError = nil
     if sessionID == nil {
       await startSession()
-      guard sessionID != nil else { return }
+      return
+    }
+    if phase == .recording, dictation.isListening {
+      return
     }
     let micGranted = await audio.requestMicrophoneAccess()
     guard micGranted else {
@@ -145,10 +162,11 @@ final class MiniGlassesController {
       return
     }
     do {
-      transcript = ""
+      lastHeardThisTurn = ""
+      cancelSilenceTimer()
       try dictation.start { [weak self] partial in
         Task { @MainActor in
-          self?.transcript = partial
+          self?.handlePartial(partial)
         }
       }
       phase = .recording
@@ -162,16 +180,26 @@ final class MiniGlassesController {
 
   func finishTalking() async {
     lastError = nil
+    guard phase == .recording else { return }
     guard let sessionID else {
       present(MiniGlassesError.recordingFailed("Start a session first."))
       return
     }
+    let epoch = conversationEpoch
+    cancelSilenceTimer()
     phase = .sending
     statusText = "Sending…"
     do {
       let spoken = try await dictation.stop()
+      guard epoch == conversationEpoch, self.sessionID == sessionID else { return }
       transcript = spoken.rawValue
+      if VoiceHangUp.matches(spoken.rawValue) {
+        log("Hang-up phrase heard")
+        await stopSession()
+        return
+      }
       let turn = try await client().sendText(sessionID: sessionID, transcript: spoken)
+      guard epoch == conversationEpoch, self.sessionID == sessionID else { return }
       if let heard = turn.transcript, !heard.isEmpty {
         transcript = heard
       }
@@ -179,19 +207,31 @@ final class MiniGlassesController {
       log("Mini reply received")
       phase = .playing
       statusText = "Playing reply"
-      try audio.play(turn.wav)
+      do {
+        try await audio.play(turn.wav)
+      } catch is CancellationError {
+        return
+      }
+      guard epoch == conversationEpoch, self.sessionID == sessionID else { return }
       phase = .ready
       statusText = "Session ready"
+      await startTalking()
     } catch {
       dictation.cancel()
       audio.stopPlayback()
+      guard epoch == conversationEpoch else { return }
       phase = sessionID == self.sessionID ? .ready : .idle
       present(error)
+      if self.sessionID != nil {
+        await startTalking()
+      }
     }
   }
 
   func stopSession() async {
     lastError = nil
+    conversationEpoch += 1
+    cancelSilenceTimer()
     dictation.cancel()
     audio.stopPlayback()
     guard let sessionID else {
@@ -217,8 +257,31 @@ final class MiniGlassesController {
   func handleVoiceLaunch() async {
     guard isMiniPrimary else { return }
     await startSession()
-    guard sessionID != nil else { return }
-    await startTalking()
+  }
+
+  private func handlePartial(_ partial: String) {
+    transcript = partial
+    let trimmed = partial.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard phase == .recording, !trimmed.isEmpty else { return }
+    guard trimmed != lastHeardThisTurn else { return }
+    lastHeardThisTurn = trimmed
+    scheduleSilenceAutoSend()
+  }
+
+  private func scheduleSilenceAutoSend() {
+    cancelSilenceTimer()
+    let timeout = silenceTimeout
+    silenceTask = Task { @MainActor [weak self] in
+      let nanos = UInt64(max(timeout, 0) * 1_000_000_000)
+      try? await Task.sleep(nanoseconds: nanos)
+      guard !Task.isCancelled else { return }
+      await self?.finishTalking()
+    }
+  }
+
+  private func cancelSilenceTimer() {
+    silenceTask?.cancel()
+    silenceTask = nil
   }
 
   private func client() throws -> MiniGlassesClient {
@@ -234,5 +297,23 @@ final class MiniGlassesController {
     lastError = message
     statusText = message
     log(message)
+  }
+
+  private static func seedTokenIfNeeded(
+    tokenStore: any TokenStore,
+    localTokenSource: any LocalTokenSourcing,
+    log: (String) -> Void
+  ) {
+    if ((try? tokenStore.load()) ?? nil) != nil {
+      return
+    }
+    guard let raw = localTokenSource.loadLocalToken() else { return }
+    guard let token = try? BearerToken(raw) else { return }
+    do {
+      try tokenStore.save(token)
+      log("Loaded Mini Bearer Token from local config")
+    } catch {
+      log("Could not seed the Mini Bearer Token from local config")
+    }
   }
 }

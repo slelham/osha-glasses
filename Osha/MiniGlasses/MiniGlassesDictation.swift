@@ -2,11 +2,19 @@ import AVFoundation
 import Foundation
 import Speech
 
+protocol MiniGlassesDictating: AnyObject, Sendable {
+  var isListening: Bool { get }
+  func requestSpeechAccess() async -> Bool
+  func start(onPartial: @escaping (String) -> Void) throws
+  func stop() async throws -> DictationTranscript
+  func cancel()
+}
+
 /// On-device dictation from the glasses Bluetooth mic (or iPhone mic).
 /// Audio stays on the phone; only the transcript is sent to Stevens-Mini.
-final class MiniGlassesDictation: NSObject, @unchecked Sendable {
+final class MiniGlassesDictation: NSObject, MiniGlassesDictating, @unchecked Sendable {
   private let lock = NSLock()
-  private let audio: MiniGlassesAudio
+  private let audio: any MiniGlassesAudioPlaying
   private var recognizer: SFSpeechRecognizer?
   private var engine: AVAudioEngine?
   private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -15,7 +23,7 @@ final class MiniGlassesDictation: NSObject, @unchecked Sendable {
   private var lastError: Error?
   private var partialHandler: ((String) -> Void)?
 
-  init(audio: MiniGlassesAudio) {
+  init(audio: any MiniGlassesAudioPlaying) {
     self.audio = audio
   }
 

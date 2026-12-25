@@ -91,6 +91,8 @@ struct ContentView: View {
         Section("How to use") {
           Text("Put on your glasses and say “\(AppCopy.heyMetaStart).”")
           Text("“\(AppCopy.heyMetaOpen)” also works.")
+          Text("Talk normally. After you pause, Jarvis sends what you said, plays the reply, then listens again.")
+          Text("Say “stop”, “goodbye”, or “hang up” to end the conversation. You can also tap Stop.")
         }
 
         Section("Recent activity") {
@@ -115,23 +117,29 @@ struct ContentView: View {
       Button("Start") {
         Task { await mini.startSession() }
       }
-      .disabled(mini.phase == .starting || mini.phase == .recording || mini.phase == .sending)
+      .disabled(
+        mini.phase == .starting
+          || mini.phase == .recording
+          || mini.phase == .sending
+          || mini.phase == .playing
+          || mini.sessionID != nil
+      )
 
-      Button(mini.phase == .recording ? "Send" : "Talk") {
-        Task {
-          if mini.phase == .recording {
-            await mini.finishTalking()
-          } else {
-            await mini.startTalking()
-          }
+      if mini.sessionID != nil, mini.phase == .ready {
+        Button("Listen") {
+          Task { await mini.startTalking() }
         }
       }
-      .disabled(mini.phase == .sending || mini.phase == .starting)
+
+      Button("Send now") {
+        Task { await mini.finishTalking() }
+      }
+      .disabled(mini.phase != .recording || mini.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
       Button("Stop", role: .destructive) {
         Task { await mini.stopSession() }
       }
-      .disabled(mini.sessionID == nil && mini.phase != .recording)
+      .disabled(mini.sessionID == nil && mini.phase != .recording && mini.phase != .playing)
 
       if !mini.transcript.isEmpty {
         LabeledContent("Heard", value: mini.transcript)
@@ -145,7 +153,7 @@ struct ContentView: View {
     } header: {
       Text("Mini Glasses Relay")
     } footer: {
-      Text("Start opens a Mini session. Talk uses on-device dictation, sends the transcript as JSON, then plays the Mini reply WAV.")
+      Text("Start opens a Mini session and begins listening. Pause for about a second and Jarvis sends your words, plays the reply, then listens for the next turn. Send now is optional. Stop ends the conversation.")
     }
   }
 }
