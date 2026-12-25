@@ -1,10 +1,10 @@
 # Osha launcher for Meta glasses
 
-Say **"Hey Meta, open the Grok Bot app"** on your Meta glasses, and this app starts a
+Say **"Hey Meta, open the Grok app"** on your Meta glasses, and this app starts a
 Grok Bot voice chat with your Bot named Osha. You talk through the glasses.
 
 ```
-"Hey Meta, open the Grok Bot app"
+"Hey Meta, open the Grok app"
         │
    Meta glasses ──► Meta AI app ──► Osha (this app)
                                        │  runs the "Call Osha" shortcut
@@ -12,9 +12,10 @@ Grok Bot voice chat with your Bot named Osha. You talk through the glasses.
                          Grok Bot › Start Voice Chat › Osha
 ```
 
-**On your Home Screen this app is labeled "Grok Bot", not "Osha".** Meta matches the
-display name against what you say, so the name has to stay. You'll have two icons called
-Grok Bot: the real one and this launcher. This one shows "Osha" at the top when opened.
+**On your Home Screen this app is labeled "Grok", not "Osha".** Meta matches the
+display name against what you say, so the name has to stay. The real Grok Bot app
+keeps its own "Grok Bot" icon; this launcher is the "Grok" icon and shows "Osha"
+at the top when opened.
 
 ## What you need
 
@@ -54,14 +55,14 @@ also works if you already use it: add **Osha.ipa** from its **My Apps** tab.
 
 ## 4. Connect Osha to Meta AI
 
-1. Open Osha (the new "Grok Bot" icon) and tap **Connect to Meta AI**.
+1. Open Osha (the new "Grok" icon) and tap **Connect to Meta AI**.
 2. Approve it in the Meta AI app. You'll come back to Osha.
 3. Status should show **Meta AI: Connected** and **Hey Meta: Listening**.
 4. Tap **Test: call Osha now** to check the shortcut.
 
 ## 5. Use it
 
-Put on your glasses and say **"Hey Meta, open the Grok Bot app."** Include "the", and say
+Put on your glasses and say **"Hey Meta, open the Grok app."** Include "the", and say
 "open" rather than "start".
 
 ## If something doesn't work

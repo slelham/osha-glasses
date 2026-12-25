@@ -35,11 +35,11 @@ targets:
         # (Meta SDK keys, URL scheme, Bluetooth background modes).
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_FILE: Config/Info.plist
-        # Keep this as "Grok Bot", not "Osha". Meta matches the display name against what
-        # you say, so this is what makes "Hey Meta, open the Grok Bot app" find this app.
+        # Keep this as "Grok", not "Osha". Meta matches the display name against what
+        # you say, so this is what makes "Hey Meta, open the Grok app" find this app.
         # It is also the name shown under the icon on the Home Screen.
-        INFOPLIST_KEY_CFBundleDisplayName: "Grok Bot"
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Grok Bot connects to your Meta AI glasses over Bluetooth so “Hey Meta” can open it."
+        INFOPLIST_KEY_CFBundleDisplayName: "Grok"
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Grok connects to your Meta AI glasses over Bluetooth so “Hey Meta” can open it."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

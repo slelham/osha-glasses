@@ -21,7 +21,7 @@ struct OshaApp: App {
     WindowGroup {
       ContentView(launcher: launcher)
         // Meta AI opens Osha through this link, both when you approve it during
-        // registration and when you say "Hey Meta, open the Grok Bot app".
+        // registration and when you say "Hey Meta, open the Grok app".
         .onOpenURL { url in launcher.handleOpenURL(url) }
         .task { launcher.start() }
     }

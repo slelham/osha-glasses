@@ -26,6 +26,6 @@
 
 ## Osha fork (2026-12-22)
 Everything above is upstream (mrbadana/Jarvis) history.
-- Renamed Jarvis to Osha. The display name stays "Grok Bot" because Meta matches it for the voice phrase.
+- Renamed Jarvis to Osha. The display name is "Grok" because Meta matches it for the voice phrase "Hey Meta, open the Grok app". Keep "Grok Bot" for the Grok Bot iOS app and the Shortcuts action.
 - Layout fixes: `Info.plist` moved to `Config/` (where `project.yml` looks), `build.yml` moved to `.github/workflows/` (GitHub ignores it at the root), and duplicate root Swift files and `download` deleted.
 - Not compiled locally; the first "Build Osha" run is the compile check.
