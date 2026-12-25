@@ -35,7 +35,7 @@ targets:
         # (Meta SDK keys, URL scheme, Bluetooth background modes).
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_FILE: Config/Info.plist
-        # Universal Links for Meta AI callbacks at https://lelham.dev/wearables.
+        # Universal Links for Meta AI callbacks at https://www.lelham.dev.
         CODE_SIGN_ENTITLEMENTS: Config/Osha.entitlements
         # Keep this as "Grok", not "Osha". Meta matches the display name against what
         # you say, so this is what makes "Hey Meta, open the Grok app" find this app.

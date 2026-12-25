@@ -30,7 +30,7 @@
 		     (UPQKH469LQ.dev.lelham.osha-glasses). DAT 1.0.1 expects the full URL,
 		     not a custom scheme, outside Developer Mode. -->
 		<key>AppLinkURLScheme</key>
-		<string>https://lelham.dev/wearables</string>
+		<string>https://www.lelham.dev</string>
 		<key>MetaAppID</key>
 		<string>0</string>
 		<key>ClientToken</key>

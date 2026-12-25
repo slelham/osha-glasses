@@ -2,10 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Domain only: no https:// and no /wearables path. Meta AI returns to
-	     https://lelham.dev/wearables after registration and "Hey Meta" launches. -->
+	<!-- Domain only: no https:// and no path. Meta AI returns to
+	     https://www.lelham.dev after registration and "Hey Meta" launches.
+	     Claim both www and apex so either host can open this app. -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
+		<string>applinks:www.lelham.dev</string>
 		<string>applinks:lelham.dev</string>
 	</array>
 </dict>
