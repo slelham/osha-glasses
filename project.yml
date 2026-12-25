@@ -11,10 +11,10 @@ options:
 packages:
   # Meta Wearables Device Access Toolkit, pinned to the release this app was written against.
   # Voice invocations are an Experimental API that may change between minor releases, and the
-  # code was checked against the 1.0.1 swiftinterface, so don't loosen this pin casually.
+  # code was checked against the 1.2.0 swiftinterface, so don't loosen this pin casually.
   MetaWearablesDAT:
     url: https://github.com/facebook/meta-wearables-dat-ios
-    exactVersion: 1.0.1
+    exactVersion: 1.2.0
 
 targets:
   Osha:
@@ -35,13 +35,13 @@ targets:
         # (Meta SDK keys, URL scheme, Bluetooth background modes).
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_FILE: Config/Info.plist
-        # Universal Links for Meta AI callbacks at https://www.lelham.dev.
+        # Universal Links for Meta AI callbacks at https://lelham.dev/wearables.
         CODE_SIGN_ENTITLEMENTS: Config/Osha.entitlements
-        # Keep this as "Grok", not "Osha". Meta matches the display name against what
-        # you say, so this is what makes "Hey Meta, open the Grok app" find this app.
+        # Meta matches the display name against what you say, so this is what makes
+        # "Hey Meta, start Osha" / "Hey Meta, open the Osha app" find this app.
         # It is also the name shown under the icon on the Home Screen.
-        INFOPLIST_KEY_CFBundleDisplayName: "Grok"
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Grok connects to your Meta AI glasses over Bluetooth so “Hey Meta” can open it."
+        INFOPLIST_KEY_CFBundleDisplayName: "Osha"
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Osha connects to your Meta AI glasses over Bluetooth so “Hey Meta” can open it."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

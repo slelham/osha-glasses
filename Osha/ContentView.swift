@@ -29,13 +29,13 @@ struct ContentView: View {
             .autocorrectionDisabled()
           Button("Test: call Osha now") { launcher.callOsha() }
         } header: {
-          Text("Grok shortcut")
+          Text("Shortcut")
         } footer: {
           Text("Must match the name of your shortcut in the Shortcuts app exactly. It should run Grok Bot → Start Voice Chat → Osha.")
         }
 
         Section("How to use") {
-          Text("Put on your glasses and say “Hey Meta, open the Grok app.”")
+          Text("Put on your glasses and say “Hey Meta, start Osha.”")
         }
 
         Section("Recent activity") {

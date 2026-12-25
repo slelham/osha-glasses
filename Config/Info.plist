@@ -27,22 +27,18 @@
 	<key>MWDAT</key>
 	<dict>
 		<!-- Full HTTPS Universal Link. Must match Wearables Developer Center
-		     (UPQKH469LQ.dev.lelham.osha-glasses). DAT 1.0.1 expects the full URL,
+		     (UPQKH469LQ.dev.lelham.osha-glasses). DAT 1.2.0 expects the full URL,
 		     not a custom scheme, outside Developer Mode. -->
 		<key>AppLinkURLScheme</key>
-		<string>https://www.lelham.dev</string>
+		<string>https://lelham.dev/wearables</string>
 		<key>MetaAppID</key>
 		<string>0</string>
 		<key>ClientToken</key>
 		<string>0</string>
 		<key>TeamID</key>
 		<string>$(DEVELOPMENT_TEAM)</string>
+		<!-- DAT 1.1+ uses Analytics OptOut for both analytics and crash reporting. -->
 		<key>Analytics</key>
-		<dict>
-			<key>OptOut</key>
-			<true/>
-		</dict>
-		<key>CrashReporting</key>
 		<dict>
 			<key>OptOut</key>
 			<true/>

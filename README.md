@@ -1,10 +1,11 @@
 # Osha launcher for Meta glasses
 
-Say **"Hey Meta, open the Grok app"** on your Meta glasses, and this app starts a
+Say **"Hey Meta, start Osha"** on your Meta glasses, and this app starts a
 Grok Bot voice chat with your Bot named Osha. You talk through the glasses.
+**"Hey Meta, open the Osha app"** also works.
 
 ```
-"Hey Meta, open the Grok app"
+"Hey Meta, start Osha"
         │
    Meta glasses ──► Meta AI app ──► Osha (this app)
                                        │  runs the "Call Osha" shortcut
@@ -12,10 +13,8 @@ Grok Bot voice chat with your Bot named Osha. You talk through the glasses.
                          Grok Bot › Start Voice Chat › Osha
 ```
 
-**On your Home Screen this app is labeled "Grok", not "Osha".** Meta matches the
-display name against what you say, so the name has to stay. The real Grok Bot app
-keeps its own "Grok Bot" icon; this launcher is the "Grok" icon and shows "Osha"
-at the top when opened.
+**On your Home Screen this app is labeled "Osha".** Meta matches the display
+name against what you say. The real Grok Bot app keeps its own "Grok Bot" icon.
 
 ## What you need
 
@@ -55,15 +54,15 @@ also works if you already use it: add **Osha.ipa** from its **My Apps** tab.
 
 ## 4. Connect Osha to Meta AI
 
-1. Open Osha (the new "Grok" icon) and tap **Connect to Meta AI**.
+1. Open Osha (the new "Osha" icon) and tap **Connect to Meta AI**.
 2. Approve it in the Meta AI app. You'll come back to Osha.
 3. Status should show **Meta AI: Connected** and **Hey Meta: Listening**.
 4. Tap **Test: call Osha now** to check the shortcut.
 
 ## 5. Use it
 
-Put on your glasses and say **"Hey Meta, open the Grok app."** Include "the", and say
-"open" rather than "start".
+Put on your glasses and say **"Hey Meta, start Osha."** **"Hey Meta, open the Osha app"**
+also works.
 
 ## If something doesn't work
 
@@ -83,13 +82,13 @@ The **Recent activity** list in the app shows each step, which helps pinpoint wh
 - `Osha/` holds the Swift sources. The duplicate copies at the repo root were removed.
 - `project.yml` is the XcodeGen spec. The Xcode project is generated during the build.
 - `Config/Info.plist` has to stay at that path because `project.yml` references it.
-- Meta AI returns to this app at the Universal Link `https://www.lelham.dev`. That full HTTPS URL is `MWDAT.AppLinkURLScheme` and must match the Universal link on Wearables Developer Center project `UPQKH469LQ.dev.lelham.osha-glasses`. `Config/Osha.entitlements` claims `applinks:www.lelham.dev` and `applinks:lelham.dev`. Host an `apple-app-site-association` file at `https://www.lelham.dev/.well-known/apple-app-site-association` that lists this app. The custom scheme `oshaglasses` stays registered as a Developer Mode fallback.
+- Meta AI returns to this app at the Universal Link `https://lelham.dev/wearables`. That full HTTPS URL is `MWDAT.AppLinkURLScheme` and must match the Universal link on Wearables Developer Center project `UPQKH469LQ.dev.lelham.osha-glasses`. `Config/Osha.entitlements` claims `applinks:lelham.dev` and `applinks:www.lelham.dev`. Host an `apple-app-site-association` file at `https://lelham.dev/.well-known/apple-app-site-association` that lists this app and allows `/wearables`. The custom scheme `oshaglasses` stays registered as a Developer Mode fallback.
 - `.github/workflows/build.yml` builds every push and pull request. Only pushes to `main`
   update the "latest" release.
-- Meta's Wearables Device Access Toolkit (DAT) is pinned to exactly **1.0.1**. Voice
+- Meta's Wearables Device Access Toolkit (DAT) is pinned to exactly **1.2.0**. Voice
   invocations are an Experimental API that may change between minor releases, and this code
-  was written against 1.0.1. Before upgrading, recheck the voice code in
-  `Osha/OshaLauncher.swift`.
+  was checked against the 1.2.0 `MWDATCore` interface. Before upgrading, recheck the voice
+  code in `Osha/OshaLauncher.swift`.
 
 Forked from [mrbadana/Jarvis](https://github.com/mrbadana/Jarvis), which did the original
 work. The voice-launch code follows Meta's BirdSpotter sample.

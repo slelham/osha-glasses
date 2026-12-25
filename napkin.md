@@ -26,6 +26,7 @@
 
 ## Osha fork (2026-12-22)
 Everything above is upstream (mrbadana/Jarvis) history.
-- Renamed Jarvis to Osha. The display name is "Grok" because Meta matches it for the voice phrase "Hey Meta, open the Grok app". Keep "Grok Bot" for the Grok Bot iOS app and the Shortcuts action.
+- Renamed Jarvis to Osha. The display name is "Osha" because Meta matches it for the voice phrases "Hey Meta, start Osha" and "Hey Meta, open the Osha app". Keep "Grok Bot" for the Grok Bot iOS app and the Shortcuts action.
+- DAT bumped to 1.2.0. VoiceInvocationsStream APIs used by OshaLauncher are unchanged. CrashReporting OptOut was removed in 1.1.0; Analytics OptOut now covers crash reporting too.
 - Layout fixes: `Info.plist` moved to `Config/` (where `project.yml` looks), `build.yml` moved to `.github/workflows/` (GitHub ignores it at the root), and duplicate root Swift files and `download` deleted.
 - Not compiled locally; the first "Build Osha" run is the compile check.

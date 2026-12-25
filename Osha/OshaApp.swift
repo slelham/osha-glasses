@@ -21,7 +21,7 @@ struct OshaApp: App {
     WindowGroup {
       ContentView(launcher: launcher)
         // Meta AI opens Osha through this link, both when you approve it during
-        // registration and when you say "Hey Meta, open the Grok app".
+        // registration and when you say "Hey Meta, start Osha".
         // onOpenURL covers custom-scheme and Universal Link callbacks.
         .onOpenURL { url in launcher.handleOpenURL(url) }
         // Universal Links can also arrive as a browsing-web user activity.

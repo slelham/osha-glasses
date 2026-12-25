@@ -3,10 +3,10 @@ import MWDATCore
 import Observation
 import UIKit
 
-/// Listens for "Hey Meta, open the Grok app" and hands off to the "Call Osha"
+/// Listens for "Hey Meta, start Osha" and hands off to the "Call Osha"
 /// shortcut, which starts a Grok Bot voice chat with Osha.
 ///
-/// The voice-channel handling follows Meta's BirdSpotter sample for DAT 1.0.1
+/// The voice-channel handling follows Meta's BirdSpotter sample for DAT 1.2.0
 /// (samples/BirdSpotter/BirdSpotter/Data/Dat/DatGlassesVoiceRepository.swift):
 /// wait until the app is registered with Meta AI, open a VoiceInvocationsStream on
 /// the best-connected glasses, answer every LaunchApp straight away, and reopen the
@@ -253,7 +253,7 @@ final class OshaLauncher {
     do {
       try stream.start(deviceIdentifier: preferred.identifier)
       listeningOn = preferred.identifier
-      channelStatus = "Listening for “Hey Meta, open the Grok app”"
+      channelStatus = "Listening for “Hey Meta, start Osha”"
       log("Listening on \(preferred.nameOrId())")
     } catch {
       // Left empty on purpose: the next glasses or link change tries again.

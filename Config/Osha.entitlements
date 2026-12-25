@@ -3,8 +3,8 @@
 <plist version="1.0">
 <dict>
 	<!-- Domain only: no https:// and no path. Meta AI returns to
-	     https://www.lelham.dev after registration and "Hey Meta" launches.
-	     Claim both www and apex so either host can open this app. -->
+	     https://lelham.dev/wearables after registration and "Hey Meta" launches.
+	     Claim both apex and www so either host can open this app. -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:www.lelham.dev</string>
