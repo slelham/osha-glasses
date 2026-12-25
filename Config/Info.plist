@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- The link Meta AI uses to hand back to Osha (registration and "Hey Meta" launches).
-	     Must match AppLinkURLScheme under MWDAT below, which adds "://". -->
+	<!-- Developer Mode fallback. Production / release-channel callbacks use the
+	     HTTPS Universal Link in MWDAT.AppLinkURLScheme instead of this custom scheme. -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -26,8 +26,11 @@
 	<!-- Meta Wearables Device Access Toolkit settings. MetaAppID and ClientToken "0" = Developer Mode. -->
 	<key>MWDAT</key>
 	<dict>
+		<!-- Full HTTPS Universal Link. Must match Wearables Developer Center
+		     (UPQKH469LQ.dev.lelham.osha-glasses). DAT 1.0.1 expects the full URL,
+		     not a custom scheme, outside Developer Mode. -->
 		<key>AppLinkURLScheme</key>
-		<string>oshaglasses://</string>
+		<string>https://lelham.dev/wearables</string>
 		<key>MetaAppID</key>
 		<string>0</string>
 		<key>ClientToken</key>

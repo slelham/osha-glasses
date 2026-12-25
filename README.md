@@ -83,6 +83,7 @@ The **Recent activity** list in the app shows each step, which helps pinpoint wh
 - `Osha/` holds the Swift sources. The duplicate copies at the repo root were removed.
 - `project.yml` is the XcodeGen spec. The Xcode project is generated during the build.
 - `Config/Info.plist` has to stay at that path because `project.yml` references it.
+- Meta AI returns to this app at the Universal Link `https://lelham.dev/wearables`. That full HTTPS URL is `MWDAT.AppLinkURLScheme` and must match the Universal link on Wearables Developer Center project `UPQKH469LQ.dev.lelham.osha-glasses`. `Config/Osha.entitlements` claims `applinks:lelham.dev`. Host an `apple-app-site-association` file at `https://lelham.dev/.well-known/apple-app-site-association` that lists this app and allows `/wearables`. The custom scheme `oshaglasses` stays registered as a Developer Mode fallback.
 - `.github/workflows/build.yml` builds every push and pull request. Only pushes to `main`
   update the "latest" release.
 - Meta's Wearables Device Access Toolkit (DAT) is pinned to exactly **1.0.1**. Voice
