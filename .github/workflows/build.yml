@@ -49,6 +49,22 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM_ID" \
             build
 
+      - name: Run unit tests
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')"
+          if [ -z "$DEVICE_ID" ]; then
+            echo "::error::No iPhone simulator is available for unit tests"
+            exit 1
+          fi
+          xcodebuild \
+            -project Osha.xcodeproj \
+            -scheme Osha \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath build-tests \
+            CODE_SIGNING_ALLOWED=NO \
+            test
+
       - name: Package Osha.ipa
         run: |
           APP="build/Build/Products/Release-iphoneos/Osha.app"

@@ -24,6 +24,11 @@
 - AltStore 2.3.1 randomizes sideloaded bundle IDs, so the release-channel route (bundle ID + Team ID registered with Meta) may not match; Developer Mode avoids that.
 - Code has not been compiled locally (no macOS here); the first GitHub Actions run is the compile check.
 
+## Jarvis display name + Mini Glasses Relay (2026-12-25)
+- User-facing name is Jarvis again because Meta glasses were confusing "Osha" with other phrases. Bundle ID, URL scheme, Universal Links, DAT 1.2.0, and Developer Mode MetaAppID/ClientToken stay unchanged.
+- Primary talk path is Stevens-Mini HTTPS Glasses Client Mode (`MiniGlassesClient`) using URLSession, Keychain for the Bearer Token, and on-device `SFSpeechRecognizer` dictation. Default turn posts `{"text":"..."}`; WAV upload remains an optional helper. Grok Bot Shortcut remains secondary.
+- Never hardcode the Mini Bearer Token.
+
 ## Osha fork (2026-12-22)
 Everything above is upstream (mrbadana/Jarvis) history.
 - Renamed Jarvis to Osha. The display name is "Osha" because Meta matches it for the voice phrases "Hey Meta, start Osha" and "Hey Meta, open the Osha app". Keep "Grok Bot" for the Grok Bot iOS app and the Shortcuts action.

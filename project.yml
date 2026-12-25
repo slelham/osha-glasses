@@ -22,7 +22,6 @@ targets:
     platform: iOS
     sources:
       - path: Osha
-    scheme: {}
     settings:
       base:
         PRODUCT_NAME: Osha
@@ -38,13 +37,47 @@ targets:
         # Universal Links for Meta AI callbacks at https://lelham.dev/wearables.
         CODE_SIGN_ENTITLEMENTS: Config/Osha.entitlements
         # Meta matches the display name against what you say, so this is what makes
-        # "Hey Meta, start Osha" / "Hey Meta, open the Osha app" find this app.
+        # "Hey Meta, start Jarvis" / "Hey Meta, open the Jarvis app" find this app.
         # It is also the name shown under the icon on the Home Screen.
-        INFOPLIST_KEY_CFBundleDisplayName: "Osha"
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Osha connects to your Meta AI glasses over Bluetooth so “Hey Meta” can open it."
+        INFOPLIST_KEY_CFBundleDisplayName: "Jarvis"
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Jarvis connects to your Meta AI glasses over Bluetooth so “Hey Meta” can open it."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Jarvis records from your Meta glasses or iPhone microphone so it can talk with the Mini."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Jarvis uses on-device speech recognition so Stevens-Mini does not have to transcribe glasses audio."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
     dependencies:
       - package: MetaWearablesDAT
         product: MWDATCore
+      - sdk: Speech.framework
+      - sdk: AVFoundation.framework
+
+  OshaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: OshaTests
+    dependencies:
+      - target: Osha
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.lelham.osha-glasses.tests
+        SWIFT_VERSION: "5.0"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Osha.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Osha"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  Osha:
+    build:
+      targets:
+        Osha: all
+        OshaTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - OshaTests
+    archive:
+      config: Release

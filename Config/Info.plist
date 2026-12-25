@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDisplayName</key>
+	<string>Jarvis</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Jarvis records from your Meta glasses or iPhone microphone so it can talk with the Mini.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Jarvis uses on-device speech recognition so Stevens-Mini does not have to transcribe glasses audio.</string>
 	<!-- Developer Mode fallback. Production / release-channel callbacks use the
 	     HTTPS Universal Link in MWDAT.AppLinkURLScheme instead of this custom scheme. -->
 	<key>CFBundleURLTypes</key>
