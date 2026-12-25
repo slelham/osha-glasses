@@ -1,30 +1,45 @@
-# XcodeGen spec. GitHub's cloud Mac turns this into Jarvis.xcodeproj during the build,
+# XcodeGen spec. GitHub's cloud Mac turns this into Osha.xcodeproj during the build,
 # so nobody has to open Xcode. See .github/workflows/build.yml.
-name: Jarvis
+name: Osha
 
 options:
-  bundleIdPrefix: app.jarvislauncher
+  bundleIdPrefix: dev.lelham
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
 
 packages:
   # Meta Wearables Device Access Toolkit, pinned to the release this app was written against.
+  # Voice invocations are an Experimental API that may change between minor releases, and the
+  # code was checked against the 1.2.0 swiftinterface, so don't loosen this pin casually.
   MetaWearablesDAT:
     url: https://github.com/facebook/meta-wearables-dat-ios
-    exactVersion: 1.0.1
+    exactVersion: 1.2.0
 
 targets:
-  Jarvis:
+  Osha:
     type: application
     platform: iOS
     sources:
-      - path: Jarvis
-    scheme: {}
+      - path: Osha
+      - path: Config/LocalToken.txt
+        optional: true
+        buildPhase: resources
+    preBuildScripts:
+      # Xcode still copies optional resources, so create an empty gitignored
+      # placeholder when the local token file is absent. An empty file does not
+      # seed Keychain.
+      - name: Prepare optional LocalToken resource
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ ! -f "$SRCROOT/Config/LocalToken.txt" ]; then
+            mkdir -p "$SRCROOT/Config"
+            : > "$SRCROOT/Config/LocalToken.txt"
+          fi
     settings:
       base:
-        PRODUCT_NAME: Jarvis
-        PRODUCT_BUNDLE_IDENTIFIER: app.jarvislauncher.Jarvis
+        PRODUCT_NAME: Osha
+        PRODUCT_BUNDLE_IDENTIFIER: dev.lelham.osha-glasses
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
@@ -33,12 +48,50 @@ targets:
         # (Meta SDK keys, URL scheme, Bluetooth background modes).
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_FILE: Config/Info.plist
-        # This is the name you say: "Hey Meta, open the Grok Bot app."
-        INFOPLIST_KEY_CFBundleDisplayName: "Grok Bot"
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Grok Bot connects to your Meta AI glasses over Bluetooth so “Hey Meta” can open it."
+        # Universal Links for Meta AI callbacks at https://lelham.dev/wearables.
+        CODE_SIGN_ENTITLEMENTS: Config/Osha.entitlements
+        # Meta matches the display name against what you say, so this is what makes
+        # "Hey Meta, start Jarvis" / "Hey Meta, open the Jarvis app" find this app.
+        # It is also the name shown under the icon on the Home Screen.
+        INFOPLIST_KEY_CFBundleDisplayName: "Jarvis"
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Jarvis connects to your Meta AI glasses over Bluetooth so “Hey Meta” can open it."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Jarvis records from your Meta glasses or iPhone microphone so it can talk with the Mini."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Jarvis uses on-device speech recognition so Stevens-Mini does not have to transcribe glasses audio."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
     dependencies:
       - package: MetaWearablesDAT
         product: MWDATCore
+      - sdk: Speech.framework
+      - sdk: AVFoundation.framework
+
+  OshaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: OshaTests
+    dependencies:
+      - target: Osha
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.lelham.osha-glasses.tests
+        SWIFT_VERSION: "5.0"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Osha.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Osha"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  Osha:
+    build:
+      targets:
+        Osha: all
+        OshaTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - OshaTests
+    archive:
+      config: Release

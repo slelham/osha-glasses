@@ -3,19 +3,22 @@ import MWDATCore
 import Observation
 import UIKit
 
-/// Listens for "Hey Meta, open the Grok Bot app" and hands off to the "Call Jarvis"
-/// shortcut, which starts a Grok Bot voice chat with Jarvis.
+/// Listens for "Hey Meta, start Jarvis" and starts Mini Glasses Relay
+/// (primary) or the Grok Bot Shortcut (secondary).
 ///
-/// The voice-channel handling follows Meta's BirdSpotter sample for DAT 1.0.1
+/// The voice-channel handling follows Meta's BirdSpotter sample for DAT 1.2.0
 /// (samples/BirdSpotter/BirdSpotter/Data/Dat/DatGlassesVoiceRepository.swift):
 /// wait until the app is registered with Meta AI, open a VoiceInvocationsStream on
 /// the best-connected glasses, answer every LaunchApp straight away, and reopen the
 /// channel whenever it drops.
 @MainActor
 @Observable
-final class JarvisLauncher {
+final class OshaLauncher {
   nonisolated static let shortcutNameKey = "shortcutName"
   nonisolated static let defaultShortcutName = "Call Jarvis"
+
+  @ObservationIgnored weak var mini: MiniGlassesController?
+  @ObservationIgnored var sdkReady = true
 
   private(set) var registration: RegistrationState = .unavailable
   private(set) var glassesStatus = "Looking for your glasses…"
@@ -37,12 +40,20 @@ final class JarvisLauncher {
     guard !started else { return }
     started = true
     log("Jarvis started")
+    guard sdkReady else {
+      log("Skipping Meta SDK startup")
+      return
+    }
     Task { await self.watchRegistration() }
     Task { await self.runVoiceChannel() }
   }
 
   /// Opens Meta AI so you can approve Jarvis. Needs Developer Mode on in Meta AI.
   func register() {
+    guard sdkReady else {
+      log("Meta SDK is unavailable")
+      return
+    }
     log("Opening Meta AI to connect…")
     Task {
       do {
@@ -54,6 +65,7 @@ final class JarvisLauncher {
   }
 
   func handleOpenURL(_ url: URL) {
+    guard sdkReady else { return }
     log("Opened by link (\(url.scheme ?? "unknown")://)")
     Task {
       do {
@@ -67,11 +79,11 @@ final class JarvisLauncher {
   func appBecameActive() {
     guard pendingCall else { return }
     pendingCall = false
-    callJarvis()
+    beginPrimaryTalkPath()
   }
 
   /// Runs the Shortcuts shortcut that starts the Grok Bot voice chat.
-  func callJarvis() {
+  func callOsha() {
     let saved = UserDefaults.standard.string(forKey: Self.shortcutNameKey)?
       .trimmingCharacters(in: .whitespacesAndNewlines)
     let name = (saved?.isEmpty ?? true) ? Self.defaultShortcutName : (saved ?? Self.defaultShortcutName)
@@ -253,7 +265,7 @@ final class JarvisLauncher {
     do {
       try stream.start(deviceIdentifier: preferred.identifier)
       listeningOn = preferred.identifier
-      channelStatus = "Listening for “Hey Meta, open the Grok Bot app”"
+      channelStatus = "Listening for “Hey Meta, start Jarvis”"
       log("Listening on \(preferred.nameOrId())")
     } catch {
       // Left empty on purpose: the next glasses or link change tries again.
@@ -273,16 +285,26 @@ final class JarvisLauncher {
     // so answer first and act second.
     let delivered = await launch.responseHandle.sendSuccess(actionOutput: nil)
     if !delivered {
-      log("Meta AI didn't get the reply (calling Jarvis anyway)")
+      log("Meta AI didn't get the reply (starting Jarvis anyway)")
     }
 
     // Give the hand-off from Meta AI a moment to settle before switching apps.
     try? await Task.sleep(nanoseconds: 400_000_000)
     if UIApplication.shared.applicationState == .active {
-      callJarvis()
+      beginPrimaryTalkPath()
     } else {
       pendingCall = true
-      log("Will call Jarvis as soon as the app comes forward")
+      log("Will start Jarvis as soon as the app comes forward")
+    }
+  }
+
+  /// Mini Glasses Relay is primary. The Grok Bot Shortcut stays available as a fallback.
+  func beginPrimaryTalkPath() {
+    if mini?.isMiniPrimary == true {
+      log("Starting Mini Glasses Relay")
+      Task { await self.mini?.handleVoiceLaunch() }
+    } else {
+      callOsha()
     }
   }
 

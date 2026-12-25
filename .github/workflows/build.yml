@@ -1,0 +1,117 @@
+name: Build Osha
+
+# Runs on every push and pull request, and on demand from the Actions tab ("Run workflow").
+# Only pushes to main publish to the Releases page.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      # Same Xcode Meta used to build the SDK (Xcode 26.6, Swift 6.3).
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Osha (unsigned; AltStore signs it on your phone)
+        env:
+          # Optional. Leave unset for Meta Developer Mode.
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          xcodebuild \
+            -quiet \
+            -project Osha.xcodeproj \
+            -scheme Osha \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            build
+
+      - name: Run unit tests
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')"
+          if [ -z "$DEVICE_ID" ]; then
+            echo "::error::No iPhone simulator is available for unit tests"
+            exit 1
+          fi
+          xcodebuild \
+            -project Osha.xcodeproj \
+            -scheme Osha \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath build-tests \
+            CODE_SIGNING_ALLOWED=NO \
+            test
+
+      - name: Package Osha.ipa
+        run: |
+          APP="build/Build/Products/Release-iphoneos/Osha.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::Osha.app was not produced"; exit 1
+          fi
+          if [ ! -d "$APP/Frameworks/MWDATCore.framework" ]; then
+            echo "::error::The Meta SDK framework is missing from Osha.app"; exit 1
+          fi
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qry Osha.ipa Payload)
+          ls -lh dist/Osha.ipa
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: Osha-ipa
+          path: dist/Osha.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+  # Also attach it to a "latest" release so you can download Osha.ipa directly on your
+  # iPhone from the repo's Releases page. Main only, so branch and PR builds never
+  # overwrite it. Separate job so only this part can write to the repo.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # needed to publish Osha.ipa as a downloadable release
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: Osha-ipa
+          path: dist
+
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest dist/Osha.ipa \
+            --target "$GITHUB_SHA" \
+            --title "Osha (latest build)" \
+            --notes "Built from commit ${GITHUB_SHA::7}. Open this page on your iPhone, download Osha.ipa, and add it in AltStore." \
+            --latest

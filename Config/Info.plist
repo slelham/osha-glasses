@@ -2,7 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- The link Meta AI uses to hand back to Jarvis (registration and "Hey Meta" launches). -->
+	<key>CFBundleDisplayName</key>
+	<string>Jarvis</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Jarvis records from your Meta glasses or iPhone microphone so it can talk with the Mini.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Jarvis uses on-device speech recognition so Stevens-Mini does not have to transcribe glasses audio.</string>
+	<!-- Developer Mode fallback. Production / release-channel callbacks use the
+	     HTTPS Universal Link in MWDAT.AppLinkURLScheme instead of this custom scheme. -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -12,7 +19,7 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>jarvislauncher</string>
+				<string>oshaglasses</string>
 			</array>
 		</dict>
 	</array>
@@ -25,20 +32,19 @@
 	<!-- Meta Wearables Device Access Toolkit settings. MetaAppID and ClientToken "0" = Developer Mode. -->
 	<key>MWDAT</key>
 	<dict>
+		<!-- Full HTTPS Universal Link. Must match Wearables Developer Center
+		     (UPQKH469LQ.dev.lelham.osha-glasses). DAT 1.2.0 expects the full URL,
+		     not a custom scheme, outside Developer Mode. -->
 		<key>AppLinkURLScheme</key>
-		<string>jarvislauncher://</string>
+		<string>https://lelham.dev/wearables</string>
 		<key>MetaAppID</key>
 		<string>0</string>
 		<key>ClientToken</key>
 		<string>0</string>
 		<key>TeamID</key>
 		<string>$(DEVELOPMENT_TEAM)</string>
+		<!-- DAT 1.1+ uses Analytics OptOut for both analytics and crash reporting. -->
 		<key>Analytics</key>
-		<dict>
-			<key>OptOut</key>
-			<true/>
-		</dict>
-		<key>CrashReporting</key>
 		<dict>
 			<key>OptOut</key>
 			<true/>
